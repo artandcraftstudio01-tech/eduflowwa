@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KingDigitals — School WhatsApp Automation Command Center</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .wa-bg {
+      background-color: #efeae2;
+      background-image: radial-gradient(#d8d2c7 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
+    }
+    .chat-scroll::-webkit-scrollbar { width: 5px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 9999px; }
+    .msg-pop { animation: popIn 0.22s ease-out; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tab-btn.active {
+      background-color: #064e3b;
+      color: #ffffff;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">KingDigitals • EduFlow WA</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              11-Workflow Pro System
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Powered by KingDigitals • +92 312 683 5493</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Role Switcher -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
+          <span class="hidden md:inline text-[11px] font-semibold text-slate-500 pl-2">Role:</span>
+          <select id="roleSelect" aria-label="Select Staff Role" class="bg-white text-xs sm:text-sm font-semibold text-slate-800 rounded-md px-2.5 py-1 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="principal">Principal (Full Access)</option>
+            <option value="teacher">Class Teacher (Grade 8-A)</option>
+            <option value="accounts">Accounts Office (Fees)</option>
+          </select>
+        </div>
+
+        <!-- Mobile Phone Simulator Toggle -->
+        <button id="mobilePhoneToggle" type="button" class="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>WA Phone</span>
+          <span id="mobileUnreadBadge" class="hidden bg-lime-300 text-emerald-950 text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="border-t border-slate-100 bg-white">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2" id="navTabs">
+        <button type="button" data-tab="overview" class="tab-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview &amp; Logs
+        </button>
+        <button type="button" data-tab="attendance" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i> Attendance &amp; Homework
+        </button>
+        <button type="button" data-tab="admissions" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="inbox" class="w-4 h-4"></i> Admissions &amp; Inbox
+          <span id="inboxCountBadge" class="ml-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full">1</span>
+        </button>
+        <button type="button" data-tab="academics" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="award" class="w-4 h-4"></i> Exams, Marks &amp; Notices
+        </button>
+        <button type="button" data-tab="fees" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Fees &amp; Receipts
+        </button>
+        <button type="button" data-tab="kit" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200">
+          <i data-lucide="rocket" class="w-4 h-4"></i> Setup &amp; Sales Kit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace + Sticky WhatsApp Simulator -->
+  <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT: Active Portal View (8 cols on XL) -->
+    <main class="xl:col-span-8 space-y-5 min-w-0">
+
+      <!-- Role Notice Banner -->
+      <div id="roleBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span id="roleBannerText"></span>
+        </div>
+        <button type="button" id="resetPrincipalBtn" class="text-xs font-bold underline text-amber-800 whitespace-nowrap">Switch to Principal</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW & LOGS -->
+      <section id="tab-overview" class="tab-panel space-y-5">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Total Students</span>
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold text-slate-900" id="kpiStudents">6</div>
+            <p class="text-[11px] text-emerald-600 font-medium mt-0.5">2 Siblings linked safely</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>WA Sent Today</span>
+              <i data-lucide="send" class="w-4 h-4 text-blue-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold text-slate-900" id="kpiSent">0</div>
+            <p class="text-[11px] text-slate-500 font-medium mt-0.5">0 duplicates blocked</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Pending Fees</span>
+              <i data-lucide="banknote" class="w-4 h-4 text-amber-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold text-slate-900" id="kpiPendingFees">Rs. 0</div>
+            <p class="text-[11px] text-amber-600 font-medium mt-0.5" id="kpiPendingCount">0 invoices due</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Staff Time Saved</span>
+              <i data-lucide="clock" class="w-4 h-4 text-purple-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold text-slate-900">18 hrs/wk</div>
+            <p class="text-[11px] text-purple-600 font-medium mt-0.5">Meta Tier: 1,000/day</p>
+          </div>
+        </div>
+
+        <!-- 1-Click Live Principal Demo Bar -->
+        <div class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white rounded-2xl p-5 shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-lime-300">2-Minute Principal Pitch Mode</span>
+              <h2 class="text-lg font-bold">1-Click Live Demo Triggers</h2>
+              <p class="text-xs text-emerald-100/90 mt-0.5">Click any button below and watch the Parent WhatsApp Phone on the right update in real time.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button type="button" data-demo="admission" class="demo-trigger bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
+              <div class="flex items-center gap-2 text-lime-300 font-semibold text-xs mb-1">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Workflow 1
+              </div>
+              <div class="font-bold text-sm">Admission Bot</div>
+              <div class="text-[11px] text-emerald-100/80">Auto fee PDF + visit slot</div>
+            </button>
+            <button type="button" data-demo="absent" class="demo-trigger bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
+              <div class="flex items-center gap-2 text-lime-300 font-semibold text-xs mb-1">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i> Pro Upgrade #9
+              </div>
+              <div class="font-bold text-sm">Absentee Alert</div>
+              <div class="text-[11px] text-emerald-100/80">Instant 9:30 AM safety msg</div>
+            </button>
+            <button type="button" data-demo="marks" class="demo-trigger bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
+              <div class="flex items-center gap-2 text-lime-300 font-semibold text-xs mb-1">
+                <i data-lucide="file-bar-chart" class="w-4 h-4"></i> Workflow 7
+              </div>
+              <div class="font-bold text-sm">Private Result</div>
+              <div class="text-[11px] text-emerald-100/80">Sibling-safe marks card</div>
+            </button>
+            <button type="button" data-demo="receipt" class="demo-trigger bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-3 text-left transition">
+              <div class="flex items-center gap-2 text-lime-300 font-semibold text-xs mb-1">
+                <i data-lucide="receipt" class="w-4 h-4"></i> Pro Upgrade #10
+              </div>
+              <div class="font-bold text-sm">Auto Fee Receipt</div>
+              <div class="text-[11px] text-emerald-100/80">Verified digital slip</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Delivery & Idempotency Log -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Live Delivery &amp; Anti-Duplicate Audit Log</h3>
+              <p class="text-xs text-slate-500">Every message gets a unique Message ID &amp; E.164 phone check so no parent is spammed twice.</p>
+            </div>
+            <button type="button" id="clearLogsBtn" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 transition">Clear Log</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Time</th>
+                  <th class="px-4 py-3">Workflow</th>
+                  <th class="px-4 py-3">Student ID</th>
+                  <th class="px-4 py-3">Parent Phone</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="deliveryLogBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ATTENDANCE & HOMEWORK -->
+      <section id="tab-attendance" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-emerald-600">Pro Workflow #9 (Missing in PDF)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Daily Attendance &amp; Instant Absentee Alerts</h2>
+              <p class="text-xs text-slate-500">Teachers never touch raw Google Sheets—just tap Present/Absent and click Send.</p>
+            </div>
+            <select id="attClassFilter" class="text-xs sm:text-sm font-semibold border border-slate-200 rounded-lg px-3 py-2 bg-slate-50">
+              <option value="ALL">All Classes</option>
+              <option value="Grade 8-A">Grade 8-A</option>
+              <option value="Grade 5-B">Grade 5-B</option>
+              <option value="Grade 10-Sci">Grade 10-Sci</option>
+            </select>
+          </div>
+
+          <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden" id="attendanceList"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p class="text-xs text-slate-500" id="absentSummaryText">0 students marked Absent</p>
+            <button type="button" id="sendAbsentAlertsBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i> Send WhatsApp Absentee Alerts
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Homework Broadcaster -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-blue-600">Workflow #3 &amp; #5</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Daily Homework &amp; Worksheet Broadcaster</h2>
+            <p class="text-xs text-slate-500">Automatically delivers to every verified parent in the selected class (4:00 PM schedule or instant send).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="hwClass">Class</label>
+              <select id="hwClass" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50">
+                <option value="Grade 8-A">Grade 8-A</option>
+                <option value="Grade 5-B">Grade 5-B</option>
+                <option value="Grade 10-Sci">Grade 10-Sci</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="hwSubject">Subject</label>
+              <input id="hwSubject" type="text" value="Mathematics" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" for="hwText">Homework Details</label>
+            <textarea id="hwText" rows="2" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5">Complete Exercise 4.2 (Questions 1 to 6) in neat notebook. Tomorrow short quiz on linear equations.</textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+              <input id="hwAttachPdf" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
+              Attach Google Drive Worksheet PDF (Auto Viewer Permission)
+            </label>
+            <button type="button" id="sendHomeworkBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="send" class="w-4 h-4"></i> Broadcast Homework to Class
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADMISSIONS & TWO-WAY INBOX -->
+      <section id="tab-admissions" class="tab-panel hidden space-y-5">
+        <!-- Two-Way Parent Inbox -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-amber-600">Pro Workflow #11 (Shared Team Inbox)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Parent Replies &amp; Human Handover Inbox</h2>
+              <p class="text-xs text-slate-500">When a parent replies with a question or payment proof on WhatsApp, it lands here instead of getting lost.</p>
+            </div>
+          </div>
+          <div id="inboxList" class="space-y-3"></div>
+        </div>
+
+        <!-- Admissions Pipeline -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-emerald-600">Workflow #1 &amp; #2</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Admission Enquiries Pipeline</h2>
+              <p class="text-xs text-slate-500">Try typing <strong>"Admission"</strong> or <strong>"Form"</strong> in the Parent Phone simulator to see new leads auto-log here!</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-semibold">
+                <tr>
+                  <th class="px-3 py-2.5">Lead ID</th>
+                  <th class="px-3 py-2.5">Parent / Phone</th>
+                  <th class="px-3 py-2.5">Class Applied</th>
+                  <th class="px-3 py-2.5">Stage</th>
+                  <th class="px-3 py-2.5">Action</th>
+                </tr>
+              </thead>
+              <tbody id="enquiriesBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXAMS, MARKS & NOTICES -->
+      <section id="tab-academics" class="tab-panel hidden space-y-5">
+        <!-- Subject-Wise Marks (Sibling Safe) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-purple-600">Workflow #7 (Sibling-Safe Student_ID)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Subject-Wise Private Marks Broadcaster</h2>
+              <p class="text-xs text-slate-500">Notice STU-101 (Ayan) &amp; STU-102 (Hira) share the same parent phone—each gets their own private result card.</p>
+            </div>
+            <button type="button" id="sendAllMarksBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> Send All Pending Marks
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-semibold">
+                <tr>
+                  <th class="px-3 py-2.5">Student ID</th>
+                  <th class="px-3 py-2.5">Student &amp; Class</th>
+                  <th class="px-3 py-2.5">Subject</th>
+                  <th class="px-3 py-2.5">Marks</th>
+                  <th class="px-3 py-2.5">Send Result</th>
+                </tr>
+              </thead>
+              <tbody id="marksBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Exam Reminders & Notices/PTM -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <span class="text-[11px] font-bold uppercase text-indigo-600">Workflow #4</span>
+            <h3 class="font-bold text-slate-900">Exam &amp; Syllabus Reminder</h3>
+            <input id="examTitle" type="text" value="Mid-Term Science Exam" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="examTriggerType" class="text-xs font-semibold border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50">
+                <option value="7 Days Before">7-Day Reminder + PDF</option>
+                <option value="1 Day Before">1-Day Final Alert</option>
+              </select>
+              <select id="examClass" class="text-xs font-semibold border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50">
+                <option value="Grade 8-A">Grade 8-A</option>
+                <option value="Grade 5-B">Grade 5-B</option>
+                <option value="Grade 10-Sci">Grade 10-Sci</option>
+              </select>
+            </div>
+            <button type="button" id="sendExamReminderBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Send Exam + Syllabus PDF
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <span class="text-[11px] font-bold uppercase text-teal-600">Workflow #6</span>
+            <h3 class="font-bold text-slate-900">School Notice / PTM Broadcast</h3>
+            <input id="noticeTitle" type="text" value="Parent-Teacher Meeting (PTM) — Saturday 9:00 AM" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" />
+            <select id="noticeAudience" class="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+              <option value="ALL">All School Parents</option>
+              <option value="Grade 8-A">Grade 8-A Only</option>
+              <option value="Grade 10-Sci">Grade 10-Sci Only</option>
+            </select>
+            <button type="button" id="sendNoticeBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+              Broadcast Notice + Schedule 1-Day PTM Reminder
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FEES & RECEIPTS -->
+      <section id="tab-fees" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-amber-600">Workflow #8 + Pro Auto-Receipt #10</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Fee Ledger, Polite Follow-ups &amp; Digital Receipts</h2>
+              <p class="text-xs text-slate-500">Includes JazzCash/EasyPaisa/Raast details in reminders and sends instant verified receipts on Paid.</p>
+            </div>
+            <button type="button" id="bulkFeeReminderBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i> Send All Pending Reminders
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-semibold">
+                <tr>
+                  <th class="px-3 py-2.5">Student</th>
+                  <th class="px-3 py-2.5">Month / Fee</th>
+                  <th class="px-3 py-2.5">Status</th>
+                  <th class="px-3 py-2.5">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="feesBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: BEGINNER-FRIENDLY SETUP & SALES KIT -->
+      <section id="tab-kit" class="tab-panel hidden space-y-5">
+        <!-- Step-by-Step Roman Urdu Playbook -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-emerald-600">Step-by-Step Execution Checklist (Roman Urdu)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Zero se Client Close karne tak ka Roadmap</h2>
+              <p class="text-xs text-slate-500">Har step tick karte jao—aapki progress automatically save hoti rahegi.</p>
+            </div>
+            <div class="text-right">
+              <span id="checklistProgressText" class="text-xs font-bold text-emerald-700">0 / 8 Done</span>
+              <div class="w-28 h-2 bg-slate-100 rounded-full overflow-hidden mt-1">
+                <div id="checklistProgressBar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div id="setupChecklist" class="space-y-2.5"></div>
+        </div>
+
+        <!-- PKR Pricing & Profit Calculator -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-blue-600">Agency Revenue &amp; Margin Calculator (PKR)</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Apni Pricing aur Monthly Profit Calculate Karo</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="calcSchools">Schools Closed: <span id="calcSchoolsVal" class="text-emerald-700 font-bold">3</span></label>
+              <input id="calcSchools" type="range" min="1" max="15" value="3" class="w-full accent-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="calcPackage">Package Tier</label>
+              <select id="calcPackage" class="w-full text-xs sm:text-sm font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+                <option value="40000">Starter (Rs. 40,000)</option>
+                <option value="85000" selected>Complete Pro 11-WF (Rs. 85,000)</option>
+                <option value="125000">Campus Enterprise (Rs. 125,000)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="calcRetainer">Monthly Support / School</label>
+              <select id="calcRetainer" class="w-full text-xs sm:text-sm font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+                <option value="10000">Rs. 10,000 / mo</option>
+                <option value="12000" selected>Rs. 12,000 / mo</option>
+                <option value="25000">Rs. 25,000 / mo</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold text-emerald-700">One-Time Setup Revenue</div>
+              <div class="text-xl font-extrabold text-emerald-950 mt-0.5" id="calcSetupTotal">Rs. 255,000</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold text-blue-700">Monthly Recurring (MRR)</div>
+              <div class="text-xl font-extrabold text-blue-950 mt-0.5" id="calcMrrTotal">Rs. 45,000/mo</div>
+            </div>
+            <div class="bg-slate-900 text-white rounded-xl p-3.5">
+              <div class="text-[11px] font-semibold text-lime-300">First-Year Total Revenue</div>
+              <div class="text-xl font-extrabold mt-0.5" id="calcYearTotal">Rs. 795,000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ready-to-Copy Meta Utility Templates & Principal Pitch -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-purple-600">Copy-Paste Ready Assets</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Meta Utility Templates &amp; Principal Pitch Script</h2>
+              <p class="text-xs text-slate-500">Yeh templates specially "Utility" category approval ke liye likhe gaye hain taake Meta API cost kam rahe.</p>
+            </div>
+            <button type="button" id="downloadSchemaBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Google Sheet CSV Template
+            </button>
+          </div>
+          <div id="templatesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT: STICKY LIVE PARENT WHATSAPP PHONE SIMULATOR (4 cols on XL) -->
+    <aside id="phoneDrawer" class="hidden xl:block xl:col-span-4 xl:sticky xl:top-32 fixed inset-0 z-40 xl:z-10 bg-slate-900/60 xl:bg-transparent p-4 xl:p-0 flex items-center justify-center">
+      <div class="w-full max-w-[380px] xl:max-w-none bg-slate-900 rounded-[2rem] p-2.5 shadow-2xl border border-slate-800 flex flex-col max-h-[85vh] xl:h-[calc(100vh-9.5rem)]">
+        <!-- Phone Top Bar -->
+        <div class="bg-[#075E54] text-white rounded-t-[1.5rem] px-4 py-3 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-emerald-200 text-emerald-950 font-extrabold text-xs flex items-center justify-center shrink-0">
+              BPA
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate flex items-center gap-1">
+                Beacon Public Academy
+                <i data-lucide="badge-check" class="w-3.5 h-3.5 text-lime-300 shrink-0"></i>
+              </div>
+              <div class="text-[11px] text-emerald-100 truncate">Parent View: Mr. Tariq (923001234567)</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" id="clearChatBtn" title="Reset Chat" class="p-1.5 rounded-lg hover:bg-white/10 text-emerald-100">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button type="button" id="closePhoneDrawer" title="Close Phone" class="xl:hidden p-1.5 rounded-lg hover:bg-white/10 text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Feed -->
+        <div id="waChatFeed" class="wa-bg flex-1 overflow-y-auto chat-scroll p-3 space-y-2.5 text-xs"></div>
+
+        <!-- Quick Parent Test Chips -->
+        <div class="bg-[#f0f2f5] px-2.5 pt-2 pb-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-200 shrink-0">
+          <span class="text-[10px] font-bold text-slate-500 whitespace-nowrap">Test Reply:</span>
+          <button type="button" data-quick-reply="Admission" class="quick-reply-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50 whitespace-nowrap">Admission</button>
+          <button type="button" data-quick-reply="Form" class="quick-reply-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50 whitespace-nowrap">Form</button>
+          <button type="button" data-quick-reply="Leave: Ayan has fever today" class="quick-reply-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-amber-800 hover:bg-amber-50 whitespace-nowrap">Leave Request</button>
+          <button type="button" data-quick-reply="Fee paid via Raast, screenshot attached" class="quick-reply-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-blue-800 hover:bg-blue-50 whitespace-nowrap">Fee Proof</button>
+        </div>
+
+        <!-- Chat Input -->
+        <form id="waReplyForm" class="bg-[#f0f2f5] px-2.5 py-2 rounded-b-[1.5rem] flex items-center gap-2 shrink-0">
+          <input id="waReplyInput" type="text" placeholder="Type as Parent (e.g. Admission)..." class="flex-1 bg-white rounded-full px-3.5 py-2 text-xs focus:outline-none border border-slate-200" />
+          <button type="submit" aria-label="Send Parent Message" class="w-9 h-9 rounded-full bg-[#00a884] hover:bg-[#008f6f] text-white flex items-center justify-center shrink-0 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Agency Branded Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">KingDigitals</span>
+        <span>• Official School WhatsApp Automation Solutions</span>
+      </div>
+      <a href="https://wa.me/923126835493" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+        <i data-lucide="phone" class="w-3.5 h-3.5"></i> Book Live Demo: +92 312 683 5493
+      </a>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // ---------- INITIAL STATE ----------
+    const state = {
+      role: 'principal',
+      activeTab: 'overview',
+      unreadMobile: 0,
+      students: [
+        { id: 'STU-101', name: 'Ayan Tariq', className: 'Grade 8-A', parent: 'Mr. Tariq', phone: '923001234567', attendance: 'Present', absentSent: false, subject: 'Mathematics', marks: 91, total: 100, marksSent: false, feeAmount: 8500, feeMonth: 'Dec 2026', feeStatus: 'Pending', feeFollowup: 0 },
+        { id: 'STU-102', name: 'Hira Tariq (Sibling)', className: 'Grade 5-B', parent: 'Mr. Tariq', phone: '923001234567', attendance: 'Present', absentSent: false, subject: 'English', marks: 96, total: 100, marksSent: false, feeAmount: 7500, feeMonth: 'Dec 2026', feeStatus: 'Verification Needed', feeFollowup: 1 },
+        { id: 'STU-103', name: 'Bilal Ahmed', className: 'Grade 8-A', parent: 'Mrs. Saima', phone: '923219876543', attendance: 'Absent', absentSent: false, subject: 'Mathematics', marks: 78, total: 100, marksSent: false, feeAmount: 8500, feeMonth: 'Dec 2026', feeStatus: 'Overdue (3d)', feeFollowup: 1 },
+        { id: 'STU-104', name: 'Zoya Khan', className: 'Grade 10-Sci', parent: 'Mr. Kamran', phone: '923334455667', attendance: 'Present', absentSent: false, subject: 'Physics', marks: 88, total: 100, marksSent: false, feeAmount: 10500, feeMonth: 'Dec 2026', feeStatus: 'Paid', feeFollowup: 0 },
+        { id: 'STU-105', name: 'Hamza Raza', className: 'Grade 8-A', parent: 'Mr. Raza', phone: '923457788990', attendance: 'Present', absentSent: false, subject: 'Mathematics', marks: 84, total: 100, marksSent: false, feeAmount: 8500, feeMonth: 'Dec 2026', feeStatus: 'Pending', feeFollowup: 0 },
+        { id: 'STU-106', name: 'Ayesha Noor', className: 'Grade 5-B', parent: 'Dr. Naveed', phone: '923015566778', attendance: 'Present', absentSent: false, subject: 'English', marks: 94, total: 100, marksSent: false, feeAmount: 7500, feeMonth: 'Dec 2026', feeStatus: 'Paid', feeFollowup: 0 }
+      ],
+      enquiries: [
+        { id: 'ENQ-01', parent: 'Mr. Salman (923028811223)', classApplied: 'Grade 6', stage: 'Form Sent' },
+        { id: 'ENQ-02', parent: 'Mrs. Nadia (923159900441)', classApplied: 'Montessori', stage: 'Campus Visit' }
+      ],
+      inbox: [
+        { id: 'MSG-1', parent: 'Mr. Tariq (923001234567)', text: 'Assalam o Alaikum, Hira (STU-102) ki Dec fee Raast se bhej di hai. Receipt confirm kar dein.', time: '10:15 AM', resolved: false }
+      ],
+      logs: [],
+      messages: [
+        { from: 'bot', text: 'Assalam o Alaikum Mr. Tariq! Welcome to Beacon Public Academy official WhatsApp Automation.\n\nAap "Admission", "Form", ya apna koi bhi sawal yahan type kar sakte hain—ya left side se koi bhi school workflow test karein.', time: '09:00 AM', tag: 'System Ready' }
+      ],
+      checklist: [
+        { id: 'c1', text: '1. School ke liye ek naya dedicated SIM/number lein (existing office WhatsApp band na ho).' },
+        { id: 'c2', text: '2. Meta Business Manager mein school verify karwayein (taake 250/day limit 1,000+/day ho jaye).' },
+        { id: 'c3', text: '3. Google Sheets mein 9 tabs banayein (Students with Student_ID, Attendance, Homework, Exams, Marks, Fees, Notices, Enquiries, Delivery_Logs).' },
+        { id: 'c4', text: '4. Saare 11 WhatsApp templates "Utility" category mein submit aur approve karwayein (Day 1 par).' },
+        { id: 'c5', text: '5. Self-hosted n8n (VPS par ~$5/mo) setup karein aur WhatsApp Cloud API webhook connect karein.' },
+        { id: 'c6', text: '6. Google Drive class folders ki permission "Anyone with link: Viewer" aur clean naming set karein.' },
+        { id: 'c7', text: '7. Is Demo App + apne number par live Admission Bot ke saath 3 private school principals ko pitch karein.' },
+        { id: 'c8', text: '8. Pehla Starter client close karein, 30-min staff training dein, aur 7 din daily Delivery Logs monitor karein.' }
+      ],
+      checkedItems: {}
+    };
+
+    const metaTemplates = [
+      {
+        title: '1. Daily Absentee Alert (Utility)',
+        category: 'Utility',
+        body: 'Assalam o Alaikum {{1}}, aapke bache {{2}} ({{3}}) ko aaj {{4}} ko school mein ABSENT mark kiya gaya hai. Agar chhutti planned thi toh is message par reply kar dein. — {{5}}'
+      },
+      {
+        title: '2. Daily Homework Broadcast (Utility)',
+        category: 'Utility',
+        body: 'Daily Homework Update ({{1}} — {{2}}):\nSubject: {{3}}\nTask: {{4}}\nWorksheet Link: {{5}}'
+      },
+      {
+        title: '3. Private Subject Marks (Utility)',
+        category: 'Utility',
+        body: 'Result Update for {{1}} (ID: {{2}}, {{3}}):\nSubject: {{4}}\nMarks Obtained: {{5}} / {{6}}\nRemarks: Keep up the great work!'
+      },
+      {
+        title: '4. Polite Fee Reminder + Payment Info (Utility)',
+        category: 'Utility',
+        body: 'Assalam o Alaikum {{1}}, {{2}} ({{3}}) ki {{4}} ki fee Rs. {{5}} due hai. Aap Bank/Raast (IBAN: PK00XXXX) ya JazzCash par pay karke screenshot isi number par reply kar sakte hain.'
+      },
+      {
+        title: '5. Verified Digital Fee Receipt (Utility)',
+        category: 'Utility',
+        body: 'Fee Payment Confirmed! Receipt #{{1}}\nStudent: {{2}} ({{3}})\nMonth: {{4}} | Amount Paid: Rs. {{5}}\nStatus: PAID. Shukriya!'
+      },
+      {
+        title: '6. Principal 30-Second Pitch Script (Sales)',
+        category: 'Sales Pitch',
+        body: 'Assalam o Alaikum Sir/Madam, main KingDigitals (+92 312 683 5493) se baat kar raha hoon. Aapka office roz 2-3 ghante calls, homework photos, aur fee follow-ups mein lagata hai. Hum aapke school ka apna official WhatsApp system laga dete hain jisme Admission, Absentee Alert, Homework, Results aur Fee Receipts 100% auto ho jate hain—aur staff ko koi technical kaam nahi karna parta. Kya main 2 minute mein aapke phone par live demo dikhaoon?'
+      }
+    ];
+
+    try {
+      const savedChecks = localStorage.getItem('eduflow_checks');
+      if (savedChecks) state.checkedItems = JSON.parse(savedChecks);
+    } catch (e) {}
+
+    // ---------- HELPERS ----------
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-900 text-white border-rose-700'
+        : type === 'warn'
+        ? 'bg-amber-900 text-white border-amber-700'
+        : 'bg-slate-900 text-white border-emerald-500';
+      el.className = `pointer-events-auto border-l-4 ${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-2 msg-pop`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} copied!`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} copied!`); } catch (e) { showToast('Could not copy', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    function pushWhatsApp(text, tag, from = 'bot', studentId = 'SYSTEM', phone = '923001234567', logWorkflow = null) {
+      state.messages.push({ from, text, time: nowTime(), tag });
+      if (logWorkflow) {
+        state.logs.unshift({
+          id: 'WAMID-' + Math.floor(100000 + Math.random() * 900000),
+          time: nowTime(),
+          workflow: logWorkflow,
+          studentId,
+          phone,
+          status: 'Sent'
+        });
+      }
+      if (window.innerWidth < 1280 && from === 'bot') {
+        state.unreadMobile++;
+        updateMobileBadge();
+      }
+      renderChat();
+      renderKPIs();
+      renderLogs();
+    }
+
+    function updateMobileBadge() {
+      const badge = document.getElementById('mobileUnreadBadge');
+      if (state.unreadMobile > 0) {
+        badge.textContent = state.unreadMobile;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ---------- RENDERERS ----------
+    function renderKPIs() {
+      document.getElementById('kpiStudents').textContent = state.students.length;
+      document.getElementById('kpiSent').textContent = state.logs.length;
+      const pending = state.students.filter(s => s.feeStatus !== 'Paid');
+      const totalDue = pending.reduce((sum, s) => sum + s.feeAmount, 0);
+      document.getElementById('kpiPendingFees').textContent = 'Rs. ' + totalDue.toLocaleString();
+      document.getElementById('kpiPendingCount').textContent = `${pending.length} invoices due`;
+
+      const unresolved = state.inbox.filter(m => !m.resolved).length;
+      const badge = document.getElementById('inboxCountBadge');
+      badge.textContent = unresolved;
+      badge.classList.toggle('hidden', unresolved === 0);
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById('deliveryLogBody');
+      if (state.logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs">No messages sent yet. Click any Demo Trigger above or run a workflow!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.logs.slice(0, 12).map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 text-slate-500 whitespace-nowrap">${l.time}</td>
+          <td class="px-4 py-2.5 font-semibold text-slate-800">${l.workflow}</td>
+          <td class="px-4 py-2.5 font-mono text-xs text-slate-600">${l.studentId}</td>
+          <td class="px-4 py-2.5 font-mono text-xs text-slate-600">+${l.phone}</td>
+          <td class="px-4 py-2.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              ✓ ${l.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAttendance() {
+      const filter = document.getElementById('attClassFilter').value;
+      const list = state.students.filter(s => filter === 'ALL' || s.className === filter);
+      const container = document.getElementById('attendanceList');
+      container.innerHTML = list.map(s => `
+        <div class="px-4 py-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="font-semibold text-sm text-slate-900 flex items-center gap-2">
+              <span>${s.name}</span>
+              <span class="text-[11px] font-mono text-slate-400">${s.id}</span>
+            </div>
+            <div class="text-xs text-slate-500">${s.className} • Parent: ${s.parent} (+${s.phone})</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${s.absentSent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Alert Sent ✓</span>` : ''}
+            <button type="button" data-att-id="${s.id}" class="att-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${s.attendance === 'Absent' ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+              ${s.attendance}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const absentCount = list.filter(s => s.attendance === 'Absent').length;
+      document.getElementById('absentSummaryText').textContent = `${absentCount} student(s) marked Absent in current view`;
+
+      container.querySelectorAll('.att-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(x => x.id === btn.dataset.attId);
+          if (!st) return;
+          st.attendance = st.attendance === 'Present' ? 'Absent' : 'Present';
+          if (st.attendance === 'Present') st.absentSent = false;
+          renderAttendance();
+        });
+      });
+    }
+
+    function renderAdmissionsAndInbox() {
+      const inboxEl = document.getElementById('inboxList');
+      if (state.inbox.length === 0) {
+        inboxEl.innerHTML = `<p class="text-xs text-slate-400">No parent replies yet.</p>`;
+      } else {
+        inboxEl.innerHTML = state.inbox.map(m => `
+          <div class="p-3.5 rounded-xl border ${m.resolved ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-amber-50/50 border-amber-200'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs text-slate-900">${m.parent}</span>
+              <span class="text-[11px] text-slate-500">${m.time}</span>
+            </div>
+            <p class="text-xs text-slate-700">${m.text}</p>
+            ${m.resolved
+              ? `<span class="inline-block text-[11px] font-semibold text-emerald-700">✓ Replied &amp; Resolved</span>`
+              : `<div class="flex gap-2 pt-1">
+                  <input type="text" id="reply-${m.id}" placeholder="Type staff reply to WhatsApp..." class="flex-1 text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
+                  <button type="button" data-inbox-id="${m.id}" class="inbox-reply-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Reply</button>
+                 </div>`
+            }
+          </div>
+        `).join('');
+
+        inboxEl.querySelectorAll('.inbox-reply-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.inbox.find(x => x.id === btn.dataset.inboxId);
+            const inp = document.getElementById('reply-' + item.id);
+            const replyText = (inp.value || '').trim() || 'JazakAllah! Aapka message receive ho gaya hai, school office update kar raha hai.';
+            item.resolved = true;
+            pushWhatsApp(`School Office Reply:\n${replyText}`, 'Shared Inbox', 'bot', 'PARENT', '923001234567', 'WF-11 Shared Inbox Reply');
+            showToast('Reply sent directly to parent WhatsApp!');
+            renderAdmissionsAndInbox();
+          });
+        });
+      }
+
+      const enqBody = document.getElementById('enquiriesBody');
+      enqBody.innerHTML = state.enquiries.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-mono text-xs font-bold text-slate-700">${e.id}</td>
+          <td class="px-3 py-2.5 font-medium text-slate-800">${e.parent}</td>
+          <td class="px-3 py-2.5 text-slate-600">${e.classApplied}</td>
+          <td class="px-3 py-2.5">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${e.stage === 'Admitted' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${e.stage}</span>
+          </td>
+          <td class="px-3 py-2.5">
+            ${e.stage !== 'Admitted'
+              ? `<button type="button" data-enq-id="${e.id}" class="admit-btn text-xs font-semibold text-emerald-700 hover:underline">Mark Admitted</button>`
+              : `<span class="text-xs text-slate-400">Done</span>`}
+          </td>
+        </tr>
+      `).join('');
+
+      enqBody.querySelectorAll('.admit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const enq = state.enquiries.find(x => x.id === btn.dataset.enqId);
+          if (!enq) return;
+          enq.stage = 'Admitted';
+          pushWhatsApp(`Mubarak ho! Admission confirmed for ${enq.classApplied} (${enq.id}). Welcome to Beacon Public Academy family!`, 'WF-2 Admission', 'bot', enq.id, '923001234567', 'WF-2 Admission Confirmed');
+          showToast(`${enq.id} marked Admitted & Welcome message sent!`);
+          renderAdmissionsAndInbox();
+        });
+      });
+    }
+
+    function renderMarks() {
+      const tbody = document.getElementById('marksBody');
+      tbody.innerHTML = state.students.map(s => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-mono text-xs font-bold text-slate-600">${s.id}</td>
+          <td class="px-3 py-2.5">
+            <div class="font-semibold text-slate-900">${s.name}</div>
+            <div class="text-[11px] text-slate-500">${s.className} • +${s.phone}</div>
+          </td>
+          <td class="px-3 py-2.5 text-slate-700">${s.subject}</td>
+          <td class="px-3 py-2.5">
+            <input type="number" min="0" max="100" value="${s.marks}" data-marks-id="${s.id}" class="marks-input w-16 text-center text-xs font-bold border border-slate-200 rounded-lg py-1" /> / ${s.total}
+          </td>
+          <td class="px-3 py-2.5">
+            <button type="button" data-send-marks="${s.id}" class="send-marks-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${s.marksSent ? 'bg-slate-100 text-slate-500' : 'bg-purple-600 hover:bg-purple-700 text-white'}">
+              ${s.marksSent ? 'Sent ✓' : 'Send Private'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.marks-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const st = state.students.find(x => x.id === inp.dataset.marksId);
+          if (st) { st.marks = Math.min(100, Math.max(0, Number(inp.value) || 0)); st.marksSent = false; renderMarks(); }
+        });
+      });
+
+      tbody.querySelectorAll('.send-marks-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(x => x.id === btn.dataset.sendMarks);
+          if (!st) return;
+          if (st.marksSent) { showToast(`Duplicate blocked: ${st.name}'s marks already sent!`, 'warn'); return; }
+          st.marksSent = true;
+          const pct = Math.round((st.marks / st.total) * 100);
+          const grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : 'C';
+          pushWhatsApp(`Private Result Card — ${st.name}\nStudent ID: ${st.id} (${st.className})\nSubject: ${st.subject}\nMarks: ${st.marks} / ${st.total} (${pct}% — Grade ${grade})\n\nOnly visible to ${st.parent}.`, 'WF-7 Marks', 'bot', st.id, st.phone, 'WF-7 Private Marks');
+          showToast(`Private result sent for ${st.name} (${st.id})`);
+          renderMarks();
+        });
+      });
+    }
+
+    function renderFees() {
+      const tbody = document.getElementById('feesBody');
+      tbody.innerHTML = state.students.map(s => {
+        const pill = s.feeStatus === 'Paid'
+          ? 'bg-emerald-100 text-emerald-800'
+          : s.feeStatus === 'Verification Needed'
+          ? 'bg-blue-100 text-blue-800'
+          : s.feeStatus.startsWith('Overdue')
+          ? 'bg-rose-100 text-rose-800'
+          : 'bg-amber-100 text-amber-800';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-3">
+              <div class="font-semibold text-slate-900">${s.name} <span class="font-mono text-[11px] text-slate-400">${s.id}</span></div>
+              <div class="text-[11px] text-slate-500">${s.className} • ${s.parent}</div>
+            </td>
+            <td class="px-3 py-3">
+              <div class="font-bold text-slate-900">Rs. ${s.feeAmount.toLocaleString()}</div>
+              <div class="text-[11px] text-slate-500">${s.feeMonth}</div>
+            </td>
+            <td class="px-3 py-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pill}">${s.feeStatus}</span>
+            </td>
+            <td class="px-3 py-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${s.feeStatus !== 'Paid' ? `
+                  <button type="button" data-fee-rem="${s.id}" class="fee-rem-btn px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold">Remind</button>
+                  <button type="button" data-fee-paid="${s.id}" class="fee-paid-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Mark Paid + Receipt</button>
+                ` : `<span class="text-xs text-emerald-700 font-semibold">Receipt Sent ✓</span>`}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.fee-rem-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(x => x.id === btn.dataset.feeRem);
+          if (!st) return;
+          st.feeFollowup++;
+          const stage = st.feeFollowup === 1 ? 'Polite Reminder' : st.feeFollowup === 2 ? '3-Day Follow-up' : '7-Day Final Reminder';
+          pushWhatsApp(`Assalam o Alaikum ${st.parent},\n${stage}: ${st.name} (${st.id}) ki ${st.feeMonth} ki fee Rs. ${st.feeAmount.toLocaleString()} pending hai.\n\nPayment Options:\n• Raast / Bank IBAN: PK88HABB0012345678\n• JazzCash / EasyPaisa: 0300-1234567\nPay karke screenshot isi chat par reply kar dein.`, 'WF-8 Fee Reminder', 'bot', st.id, st.phone, `WF-8 Fee (${stage})`);
+          showToast(`${stage} sent to ${st.parent}`);
+        });
+      });
+
+      tbody.querySelectorAll('.fee-paid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(x => x.id === btn.dataset.feePaid);
+          if (!st) return;
+          st.feeStatus = 'Paid';
+          const rcp = 'RCP-' + Math.floor(1000 + Math.random() * 9000);
+          pushWhatsApp(`OFFICIAL FEE RECEIPT (${rcp})\nStatus: PAID ✓\nStudent: ${st.name} (${st.id})\nClass: ${st.className}\nMonth: ${st.feeMonth}\nAmount Received: Rs. ${st.feeAmount.toLocaleString()}\n\nJazakAllah for timely payment! — Beacon Public Academy`, 'WF-10 Auto Receipt', 'bot', st.id, st.phone, 'WF-10 Digital Receipt');
+          showToast(`Digital Receipt ${rcp} sent to ${st.parent}!`);
+          renderFees();
+          renderKPIs();
+        });
+      });
+    }
+
+    function renderKit() {
+      const listEl = document.getElementById('setupChecklist');
+      listEl.innerHTML = state.checklist.map(item => {
+        const checked = !!state.checkedItems[item.id];
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-white'}">
+            <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''} class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+
+      const done = state.checklist.filter(i => state.checkedItems[i.id]).length;
+      document.getElementById('checklistProgressText').textContent = `${done} / ${state.checklist.length} Done`;
+      document.getElementById('checklistProgressBar').style.width = `${Math.round((done / state.checklist.length) * 100)}%`;
+
+      listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.checkedItems[cb.dataset.checkId] = cb.checked;
+          try { localStorage.setItem('eduflow_checks', JSON.stringify(state.checkedItems)); } catch (e) {}
+          renderKit();
+        });
+      });
+
+      const tmplEl = document.getElementById('templatesList');
+      tmplEl.innerHTML = metaTemplates.map((t, idx) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-xs text-slate-900">${t.title}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.category === 'Sales Pitch' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${t.category}</span>
+            </div>
+            <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${t.body}</p>
+          </div>
+          <button type="button" data-copy-idx="${idx}" class="copy-tmpl-btn w-full py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-800 transition">
+            Copy Text
+          </button>
+        </div>
+      `).join('');
+
+      tmplEl.querySelectorAll('.copy-tmpl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = metaTemplates[Number(btn.dataset.copyIdx)];
+          copyText(item.body, item.title);
+        });
+      });
+
+      updateCalculator();
+    }
+
+    function updateCalculator() {
+      const schools = Number(document.getElementById('calcSchools').value);
+      const pkg = Number(document.getElementById('calcPackage').value);
+      const retainer = Number(document.getElementById('calcRetainer').value);
+      document.getElementById('calcSchoolsVal').textContent = schools;
+      const setupTotal = schools * pkg;
+      const mrr = schools * retainer;
+      const yearTotal = setupTotal + (mrr * 12);
+      document.getElementById('calcSetupTotal').textContent = 'Rs. ' + setupTotal.toLocaleString();
+      document.getElementById('calcMrrTotal').textContent = 'Rs. ' + mrr.toLocaleString() + '/mo';
+      document.getElementById('calcYearTotal').textContent = 'Rs. ' + yearTotal.toLocaleString();
+    }
+
+    function renderChat() {
+      const feed = document.getElementById('waChatFeed');
+      feed.innerHTML = state.messages.map(m => {
+        const isUser = m.from === 'parent';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'} msg-pop">
+            <div class="max-w-[88%] rounded-xl px-3 py-2 shadow-sm ${isUser ? 'bg-[#d9fdd3] text-slate-900 rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none'}">
+              ${!isUser && m.tag ? `<div class="text-[10px] font-bold text-emerald-700 mb-1">${m.tag}</div>` : ''}
+              <div class="whitespace-pre-line leading-relaxed">${m.text}</div>
+              <div class="text-[10px] text-slate-400 text-right mt-1 flex items-center justify-end gap-1">
+                <span>${m.time}</span>
+                ${isUser ? '<span class="text-sky-500 font-bold">✓✓</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    // ---------- TAB & ROLE LOGIC ----------
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+    }
+
+    function applyRole(role) {
+      state.role = role;
+      const banner = document.getElementById('roleBanner');
+      const bannerText = document.getElementById('roleBannerText');
+      const tabs = document.querySelectorAll('.tab-btn');
+
+      if (role === 'principal') {
+        banner.classList.add('hidden');
+        tabs.forEach(t => t.classList.remove('hidden'));
+      } else if (role === 'teacher') {
+        banner.classList.remove('hidden');
+        bannerText.textContent = 'Teacher Role Active (Grade 8-A): Fee Ledger & School Financials are hidden for privacy.';
+        tabs.forEach(t => {
+          const allowed = ['attendance', 'academics'].includes(t.dataset.tab);
+          t.classList.toggle('hidden', !allowed);
+        });
+        document.getElementById('attClassFilter').value = 'Grade 8-A';
+        renderAttendance();
+        switchTab('attendance');
+      } else if (role === 'accounts') {
+        banner.classList.remove('hidden');
+        bannerText.textContent = 'Accounts Role Active: Focused on Fee Reminders, Payment Verification & Digital Receipts.';
+        tabs.forEach(t => {
+          const allowed = ['fees', 'admissions'].includes(t.dataset.tab);
+          t.classList.toggle('hidden', !allowed);
+        });
+        switchTab('fees');
+      }
+    }
+
+    // ---------- PARENT INBOUND BOT HANDLER ----------
+    function handleParentMessage(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      pushWhatsApp(text, null, 'parent');
+      const lower = text.toLowerCase();
+
+      setTimeout(() => {
+        if (lower.includes('admission')) {
+          const id = 'ENQ-0' + (state.enquiries.length + 1);
+          state.enquiries.unshift({ id, parent: 'Mr. Tariq (923001234567)', classApplied: 'New Enquiry', stage: 'Brochure Sent' });
+          pushWhatsApp(`Assalam o Alaikum! Beacon Public Academy mein khush aamdeed.\n\n📄 Fee_Structure_2026.pdf (Attached)\n🏫 Campus Visit Timings: Mon–Sat, 9 AM – 1 PM\n\nOnline Admission Form hasil karne ke liye "Form" reply karein!`, 'WF-1 Admission Bot', 'bot', id, '923001234567', 'WF-1 Admission Auto-Reply');
+          renderAdmissionsAndInbox();
+        } else if (lower === 'form' || lower.includes('form')) {
+          const id = 'ENQ-0' + (state.enquiries.length + 1);
+          state.enquiries.unshift({ id, parent: 'Mr. Tariq (923001234567)', classApplied: 'Form Requested', stage: 'Form Sent' });
+          pushWhatsApp(`Yeh raha aapka Online Admission Form:\n🔗 forms.gle/beacon-admission-2026\n\nSubmit karte hi aapki entry hamare Students system mein log ho jayegi aur office aapko call karega.`, 'WF-2 Form Bot', 'bot', id, '923001234567', 'WF-2 Admission Form Sent');
+          renderAdmissionsAndInbox();
+        } else if (lower.includes('leave')) {
+          state.inbox.unshift({ id: 'MSG-' + Date.now(), parent: 'Mr. Tariq (923001234567)', text, time: nowTime(), resolved: false });
+          pushWhatsApp(`Aapki chhutti (Leave) ki darkhwast Class Teacher ko forward kar di gayi hai. Dua hai bacha jald sehatyab ho!`, 'Leave Auto-Ack', 'bot', 'STU-101', '923001234567', 'WF-11 Leave Logged');
+          renderAdmissionsAndInbox();
+          renderKPIs();
+        } else {
+          state.inbox.unshift({ id: 'MSG-' + Date.now(), parent: 'Mr. Tariq (923001234567)', text, time: nowTime(), resolved: false });
+          pushWhatsApp(`Shukriya! Aapka message School Office Shared Inbox mein forward kar diya gaya hai. Hamara staff thori der mein reply karega.`, 'Shared Inbox Routing', 'bot', 'PARENT', '923001234567', 'WF-11 Routed to Staff');
+          renderAdmissionsAndInbox();
+          renderKPIs();
+        }
+      }, 350);
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('roleSelect').addEventListener('change', e => applyRole(e.target.value));
+    document.getElementById('resetPrincipalBtn').addEventListener('click', () => {
+      document.getElementById('roleSelect').value = 'principal';
+      applyRole('principal');
+      switchTab('overview');
+    });
+
+    document.getElementById('attClassFilter').addEventListener('change', renderAttendance);
+
+    document.getElementById('sendAbsentAlertsBtn').addEventListener('click', () => {
+      const filter = document.getElementById('attClassFilter').value;
+      const targets = state.students.filter(s => (filter === 'ALL' || s.className === filter) && s.attendance === 'Absent');
+      if (targets.length === 0) { showToast('Koi student Absent mark nahi hai! Pehle kisi student ko Absent tap karein.', 'warn'); return; }
+      let sent = 0;
+      targets.forEach(s => {
+        if (s.absentSent) return;
+        s.absentSent = true;
+        sent++;
+        pushWhatsApp(`⚠️ Attendance Safety Alert:\nAssalam o Alaikum ${s.parent}, aapke bache ${s.name} (${s.id}, ${s.className}) ko aaj ABSENT mark kiya gaya hai.\n\nAgar chhutti planned thi toh reply kar dein.`, 'WF-9 Absentee Alert', 'bot', s.id, s.phone, 'WF-9 Absentee Alert');
+      });
+      if (sent === 0) showToast('Duplicate blocked: Absentee alerts already sent!', 'warn');
+      else showToast(`${sent} instant Absentee Alert(s) delivered!`);
+      renderAttendance();
+    });
+
+    document.getElementById('sendHomeworkBtn').addEventListener('click', () => {
+      const cls = document.getElementById('hwClass').value;
+      const sub = document.getElementById('hwSubject').value.trim() || 'General';
+      const txt = document.getElementById('hwText').value.trim();
+      const pdf = document.getElementById('hwAttachPdf').checked;
+      if (!txt) { showToast('Please enter homework details.', 'error'); return; }
+      const classStudents = state.students.filter(s => s.className === cls);
+      pushWhatsApp(`📚 Daily Homework — ${cls}\nSubject: ${sub}\n\n${txt}${pdf ? '\n\n📄 Worksheet_PDF: drive.google.com/class-' + cls.replace(/\s+/g, '') + ' (Viewer Ready)' : ''}`, 'WF-3 & 5 Homework', 'bot', cls, '923001234567', `WF-3 Homework (${classStudents.length} parents)`);
+      showToast(`Homework broadcast sent to ${classStudents.length} parents of ${cls}!`);
+    });
+
+    document.getElementById('sendAllMarksBtn').addEventListener('click', () => {
+      const pending = state.students.filter(s => !s.marksSent);
+      if (pending.length === 0) { showToast('All students marks already sent (Duplicates blocked).', 'warn'); return; }
+      pending.forEach(st => {
+        st.marksSent = true;
+        const pct = Math.round((st.marks / st.total) * 100);
+        pushWhatsApp(`📊 Private Result — ${st.name} (${st.id})\nClass: ${st.className} | ${st.subject}: ${st.marks}/${st.total} (${pct}%)`, 'WF-7 Marks', 'bot', st.id, st.phone, 'WF-7 Private Marks');
+      });
+      showToast(`${pending.length} private result cards sent safely!`);
+      renderMarks();
+    });
+
+    document.getElementById('sendExamReminderBtn').addEventListener('click', () => {
+      const title = document.getElementById('examTitle').value.trim() || 'Upcoming Exam';
+      const trigger = document.getElementById('examTriggerType').value;
+      const cls = document.getElementById('examClass').value;
+      pushWhatsApp(`📝 Exam Reminder (${trigger})\nClass: ${cls}\nExam: ${title}\n📄 Syllabus_PDF: Attached via Google Drive`, 'WF-4 Exam Alert', 'bot', cls, '923001234567', `WF-4 Exam (${trigger})`);
+      showToast(`Exam reminder sent to ${cls}!`);
+    });
+
+    document.getElementById('sendNoticeBtn').addEventListener('click', () => {
+      const title = document.getElementById('noticeTitle').value.trim() || 'School Notice';
+      const aud = document.getElementById('noticeAudience').value;
+      pushWhatsApp(`📢 Official School Notice (${aud})\n${title}\n\n⏰ 1-Day automatic PTM reminder scheduled.`, 'WF-6 Notice & PTM', 'bot', aud, '923001234567', 'WF-6 Notice Broadcast');
+      showToast(`Notice broadcast to ${aud} & PTM reminder scheduled!`);
+    });
+
+    document.getElementById('bulkFeeReminderBtn').addEventListener('click', () => {
+      const due = state.students.filter(s => s.feeStatus !== 'Paid');
+      if (due.length === 0) { showToast('All fees are already Paid!', 'success'); return; }
+      due.forEach(st => {
+        st.feeFollowup++;
+        pushWhatsApp(`💳 Polite Fee Reminder: ${st.name} (${st.id}) — Rs. ${st.feeAmount.toLocaleString()} (${st.feeMonth}) due. Pay via Raast/JazzCash & reply screenshot.`, 'WF-8 Fee Reminder', 'bot', st.id, st.phone, 'WF-8 Bulk Fee Reminder');
+      });
+      showToast(`Sent polite fee reminders for ${due.length} pending invoice(s)!`);
+    });
+
+    document.querySelectorAll('.demo-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.demo;
+        if (type === 'admission') handleParentMessage('Admission');
+        else if (type === 'absent') {
+          pushWhatsApp(`⚠️ Attendance Safety Alert:\nAssalam o Alaikum Mr. Tariq, aapke bache Ayan Tariq (STU-101, Grade 8-A) ko aaj 9:30 AM par ABSENT mark kiya gaya hai. Agar chhutti planned thi toh reply kar dein.`, 'WF-9 Absentee Alert', 'bot', 'STU-101', '923001234567', 'WF-9 Demo Absentee Alert');
+          showToast('Live Absentee Alert sent to Phone Simulator!');
+        } else if (type === 'marks') {
+          pushWhatsApp(`📊 Private Result Card — Ayan Tariq (STU-101)\nSubject: Mathematics | Marks: 91 / 100 (Grade A+)\n\nNote: Sibling Hira Tariq (STU-102) ka result alag message mein bheja jayega.`, 'WF-7 Private Marks', 'bot', 'STU-101', '923001234567', 'WF-7 Demo Private Result');
+          showToast('Sibling-safe Result Card sent to Phone Simulator!');
+        } else if (type === 'receipt') {
+          pushWhatsApp(`✅ OFFICIAL FEE RECEIPT (RCP-8492)\nStudent: Hira Tariq (STU-102)\nMonth: Dec 2026 | Paid: Rs. 7,500\nPayment Method: Raast Verified\nShukriya!`, 'WF-10 Auto Receipt', 'bot', 'STU-102', '923001234567', 'WF-10 Demo Digital Receipt');
+          showToast('Digital Fee Receipt sent to Phone Simulator!');
+        }
+      });
+    });
+
+    document.getElementById('waReplyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('waReplyInput');
+      handleParentMessage(inp.value);
+      inp.value = '';
+    });
+
+    document.querySelectorAll('.quick-reply-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleParentMessage(btn.dataset.quickReply));
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      state.messages = [{ from: 'bot', text: 'Chat reset! Type "Admission", "Form", or click any workflow on the left to test.', time: nowTime(), tag: 'System Ready' }];
+      renderChat();
+    });
+
+    document.getElementById('clearLogsBtn').addEventListener('click', () => {
+      state.logs = [];
+      renderLogs();
+      renderKPIs();
+    });
+
+    // Mobile drawer toggle
+    const phoneDrawer = document.getElementById('phoneDrawer');
+    document.getElementById('mobilePhoneToggle').addEventListener('click', () => {
+      phoneDrawer.classList.remove('hidden');
+      state.unreadMobile = 0;
+      updateMobileBadge();
+    });
+    document.getElementById('closePhoneDrawer').addEventListener('click', () => {
+      phoneDrawer.classList.add('hidden');
+    });
+
+    // Calculator listeners
+    ['calcSchools', 'calcPackage', 'calcRetainer'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCalculator);
+    });
+
+    // Download CSV Schema
+    document.getElementById('downloadSchemaBtn').addEventListener('click', () => {
+      const csv = [
+        'Student_ID,Student_Name,Class_Section,Parent_Name,Parent_Phone_E164,Opt_In,Fee_Amount_PKR,Fee_Status,Last_Message_ID',
+        'STU-101,Ayan Tariq,Grade 8-A,Mr. Tariq,923001234567,YES,8500,Pending,',
+        'STU-102,Hira Tariq,Grade 5-B,Mr. Tariq,923001234567,YES,7500,Paid,WAMID-901223',
+        'STU-103,Bilal Ahmed,Grade 8-A,Mrs. Saima,923219876543,YES,8500,Overdue,'
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'EduFlow_Students_Master_Sheet.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Google Sheets CSV Template downloaded!');
+    });
+
+    // ---------- INIT ----------
+    renderKPIs();
+    renderLogs();
+    renderAttendance();
+    renderAdmissionsAndInbox();
+    renderMarks();
+    renderFees();
+    renderKit();
+    renderChat();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
